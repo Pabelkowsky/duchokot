@@ -1,0 +1,30 @@
+name: Zbuduj Duchokota
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: unzip -oq duchokot-projekt.zip
+      - run: xcodebuild -version
+      - run: brew install xcodegen
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: sh tools/build-ipa.sh && mv build/Freeband.ipa build/Duchokot.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Duchokot
+          path: ios/build/Duchokot.ipa
+          if-no-files-found: error
+          retention-days: 30
